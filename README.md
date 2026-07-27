@@ -1,26 +1,35 @@
 # 💳 FinTech AI Assistant
 
-Финансовый AI-ассистент для анализа транзакций, ответов на вопросы и детекции аномалий.
+[![Python](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.109+-green.svg)](https://fastapi.tiangolo.com/)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## 🚀 Функциональность
+**FinTech AI Assistant** — это веб-приложение для управления личными финансами с AI-чатом, анализом транзакций и детекцией аномалий.
 
-- 📊 Анализ доходов и расходов
-- 🤖 Чат с AI о финансах
-- ⚠️ Детекция аномальных транзакций
-- 📈 Визуализация структуры расходов
-- 🌙 Тёмная тема
+---
 
-## 🛠️ Технологии
+## 🚀 Демо
 
-- Python + FastAPI
-- Pandas для обработки данных
-- Chart.js для графиков
-- OpenAI API (AITunnel) для AI-ответов
+**Ссылка на дашборд:** [http://localhost:8000](http://localhost:8000) (после запуска сервера)
 
-## 🚀 Запуск
+---
+
+## 📋 Функциональность
+
+| Функция | Описание |
+|---------|----------|
+| 📊 **Финансовая аналитика** | Доходы, расходы, баланс, норма сбережений |
+| 🤖 **AI-чат** | Отвечает на вопросы о финансах |
+| ⚠️ **Детекция аномалий** | Находит подозрительные транзакции |
+| 📈 **Графики** | Визуализация структуры расходов |
+| 🌙 **Тёмная тема** | Современный дизайн для комфортной работы |
+
+---
+
+## 🚀 Как запустить и открыть дашборд
+
+### 1. Клонирование
 
 ```bash
-python -m venv venv
-venv\Scripts\activate
-pip install -r requirements.txt
-python src/main.py
+git clone https://github.com/EvgenyLubitel/fintech-ai-assistant.git
+cd fintech-ai-assistant
