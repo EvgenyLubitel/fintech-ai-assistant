@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinTech AI Assistant</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #e2e8f0, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .header .date {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+        .header .date span {
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .metric-card {
+            background: #1e293b;
+            padding: 14px 16px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            text-align: center;
+            border: 1px solid #334155;
+        }
+        .metric-card .label {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+        .metric-card .value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #e2e8f0;
+        }
+        .metric-card.income .value { color: #4ade80; }
+        .metric-card.expense .value { color: #f87171; }
+        .metric-card.balance .value { color: #60a5fa; }
+        .metric-card.savings .value { color: #fbbf24; }
+        .card {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            border: 1px solid #334155;
+        }
+        .card h3 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #e2e8f0;
+        }
+        .three-col {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        @media (max-width: 768px) {
+            .three-col { grid-template-columns: 1fr; }
+            .two-col { grid-template-columns: 1fr; }
+        }
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid #334155;
+            font-size: 13px;
+            color: #e2e8f0;
+        }
+        .transaction-item:last-child { border-bottom: none; }
+        .transaction-item .amount.income { color: #4ade80; font-weight: 600; }
+        .transaction-item .amount.expense { color: #f87171; font-weight: 600; }
+        .category-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid #334155;
+            font-size: 13px;
+            color: #e2e8f0;
+        }
+        .category-item:last-child { border-bottom: none; }
+        .chart-wrapper {
+            max-width: 180px;
+            margin: 0 auto;
+        }
+        .chart-wrapper canvas {
+            max-height: 140px;
+        }
+        .chat-container {
+            max-height: 180px;
+            overflow-y: auto;
+            margin-bottom: 8px;
+        }
+        .chat-container::-webkit-scrollbar {
+            width: 4px;
+        }
+        .chat-container::-webkit-scrollbar-track {
+            background: #334155;
+            border-radius: 4px;
+        }
+        .chat-container::-webkit-scrollbar-thumb {
+            background: #64748b;
+            border-radius: 4px;
+        }
+        .chat-message {
+            padding: 6px 12px;
+            border-radius: 10px;
+            margin-bottom: 4px;
+            max-width: 90%;
+            font-size: 13px;
+        }
+        .chat-message.user {
+            background: #3b82f6;
+            color: white;
+            margin-left: auto;
+        }
+        .chat-message.assistant {
+            background: #334155;
+            color: #e2e8f0;
+        }
+        .chat-input {
+            display: flex;
+            gap: 8px;
+        }
+        .chat-input input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            font-size: 13px;
+            outline: none;
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+        .chat-input input:focus { border-color: #3b82f6; }
+        .chat-input input::placeholder { color: #64748b; }
+        .chat-input button {
+            padding: 8px 16px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .chat-input button:hover { background: #2563eb; }
+        .anomaly-item {
+            padding: 6px 10px;
+            background: #450a0a;
+            border-left: 3px solid #ef4444;
+            border-radius: 6px;
+            margin-bottom: 4px;
+            font-size: 12px;
+            color: #fca5a5;
+        }
+        .btn-secondary {
+            background: #334155;
+            color: #e2e8f0;
+            border: 1px solid #475569;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .btn-secondary:hover { background: #475569; }
+        .list-scroll {
+            max-height: 160px;
+            overflow-y: auto;
+        }
+        .list-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .list-scroll::-webkit-scrollbar-track {
+            background: #334155;
+            border-radius: 4px;
+        }
+        .list-scroll::-webkit-scrollbar-thumb {
+            background: #64748b;
+            border-radius: 4px;
+        }
+        @media (max-width: 480px) {
+            .header h1 { font-size: 20px; }
+            .metric-card .value { font-size: 18px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💳 FinTech AI Assistant</h1>
+            <div class="date">📅 <span id="currentDate"></span></div>
+        </div>
+
+        <div class="metrics-grid" id="metrics">
+            <div class="metric-card income"><div class="label">💰 Доход</div><div class="value" id="totalIncome">—</div></div>
+            <div class="metric-card expense"><div class="label">💸 Расходы</div><div class="value" id="totalExpense">—</div></div>
+            <div class="metric-card balance"><div class="label">📊 Баланс</div><div class="value" id="balance">—</div></div>
+            <div class="metric-card savings"><div class="label">📈 Норма сбережений</div><div class="value" id="savingsRate">—</div></div>
+        </div>
+
+        <div class="three-col">
+            <div class="card">
+                <h3>📋 Последние транзакции</h3>
+                <div class="list-scroll" id="transactions" style="font-size:13px; color:#94a3b8;">Загрузка...</div>
+            </div>
+            <div class="card">
+                <h3>📊 Траты по категориям</h3>
+                <div class="list-scroll" id="categories" style="font-size:13px; color:#94a3b8;">Загрузка...</div>
+            </div>
+            <div class="card">
+                <h3>📈 Структура расходов</h3>
+                <div class="chart-wrapper">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="two-col">
+            <div class="card">
+                <h3>🤖 Спросите AI</h3>
+                <div class="chat-container" id="chatMessages">
+                    <div class="chat-message assistant">Задайте вопрос о финансах.</div>
+                </div>
+                <div class="chat-input">
+                    <input type="text" id="questionInput" placeholder="Например: сколько на еду?" />
+                    <button onclick="askQuestion()">Отправить</button>
+                </div>
+            </div>
+            <div class="card">
+                <h3>⚠️ Аномалии</h3>
+                <button class="btn-secondary" onclick="checkAnomalies()">🔍 Проверить</button>
+                <div id="anomalies" style="margin-top:8px; font-size:13px; color:#94a3b8;">Нажмите кнопку</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('currentDate').textContent = new Date().toLocaleDateString('ru-RU', {
+            day: 'numeric', month: 'long', year: 'numeric'
+        });
+
+        let chartInstance = null;
+
+        async function loadData() {
+            try {
+                const res = await fetch('/api/analysis');
+                const data = await res.json();
+
+                document.getElementById('totalIncome').textContent = data.total_income + ' ₽';
+                document.getElementById('totalExpense').textContent = data.total_expenses + ' ₽';
+                document.getElementById('balance').textContent = data.balance + ' ₽';
+                document.getElementById('savingsRate').textContent = data.savings_rate + '%';
+
+                const catHtml = Object.entries(data.category_spending).map(([cat, amount]) => `
+                    <div class="category-item">
+                        <span>${cat}</span>
+                        <span>${amount.toFixed(2)} ₽</span>
+                    </div>
+                `).join('');
+                document.getElementById('categories').innerHTML = catHtml || 'Нет данных';
+
+                const transHtml = Object.entries(data.category_spending).map(([cat, amount]) => `
+                    <div class="transaction-item">
+                        <span class="desc">${cat}</span>
+                        <span class="amount expense">-${amount.toFixed(2)} ₽</span>
+                    </div>
+                `).join('');
+                document.getElementById('transactions').innerHTML = transHtml || 'Нет данных';
+
+                // === График с маленькими процентами ===
+                const ctx = document.getElementById('categoryChart').getContext('2d');
+                const darkColors = ['#1e293b', '#334155', '#475569', '#64748b', '#94a3b8', '#cbd5e1'];
+                const labels = Object.keys(data.category_spending);
+                const values = Object.values(data.category_spending);
+                const total = values.reduce((a, b) => a + b, 0);
+
+                if (chartInstance) chartInstance.destroy();
+
+                chartInstance = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: values,
+                            backgroundColor: darkColors.slice(0, labels.length),
+                            borderWidth: 1,
+                            borderColor: '#0f172a'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    padding: 4,
+                                    boxWidth: 8,
+                                    font: { size: 9 },
+                                    color: '#94a3b8'
+                                }
+                            },
+                            datalabels: {
+                                color: '#ffffff',
+                                font: { weight: 'bold', size: 9 },
+                                formatter: (value, ctx) => {
+                                    const percentage = ((value / total) * 100).toFixed(1);
+                                    return percentage + '%';
+                                },
+                                anchor: 'center',
+                                align: 'center',
+                                offset: 0
+                            }
+                        },
+                        cutout: '50%'
+                    },
+                    plugins: [ChartDataLabels]
+                });
+
+            } catch(e) {
+                console.error('Ошибка:', e);
+            }
+        }
+
+        async function askQuestion() {
+            const input = document.getElementById('questionInput');
+            const chat = document.getElementById('chatMessages');
+            const question = input.value.trim();
+            if (!question) return;
+
+            chat.innerHTML += `<div class="chat-message user">${question}</div>`;
+            input.value = '';
+            chat.innerHTML += `<div class="chat-message assistant">⏳ Думаю...</div>`;
+            chat.scrollTop = chat.scrollHeight;
+
+            try {
+                const res = await fetch('/api/ask', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: question })
+                });
+                const data = await res.json();
+                const messages = chat.querySelectorAll('.chat-message');
+                if (messages.length > 0 && messages[messages.length-1].textContent.includes('Думаю')) {
+                    messages[messages.length-1].remove();
+                }
+                chat.innerHTML += `<div class="chat-message assistant">${data.answer || 'Не могу ответить'}</div>`;
+                chat.scrollTop = chat.scrollHeight;
+            } catch(e) {
+                const messages = chat.querySelectorAll('.chat-message');
+                if (messages.length > 0 && messages[messages.length-1].textContent.includes('Думаю')) {
+                    messages[messages.length-1].remove();
+                }
+                chat.innerHTML += `<div class="chat-message assistant" style="color:#f87171;">❌ Ошибка</div>`;
+            }
+        }
+
+        document.getElementById('questionInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') askQuestion();
+        });
+
+        async function checkAnomalies() {
+            const div = document.getElementById('anomalies');
+            div.textContent = '⏳ Проверка...';
+            try {
+                const res = await fetch('/api/anomalies');
+                const data = await res.json();
+                if (!data || data.length === 0) {
+                    div.innerHTML = '✅ Аномалий не найдено';
+                } else {
+                    div.innerHTML = data.map(a => `
+                        <div class="anomaly-item">
+                            ⚠️ ${a.description} — ${a.amount} ₽<br>
+                            <small>${a.reason}</small>
+                        </div>
+                    `).join('');
+                }
+            } catch(e) {
+                div.textContent = '❌ Ошибка';
+            }
+        }
+
+        loadData();
+    </script>
+</body>
+</html>
